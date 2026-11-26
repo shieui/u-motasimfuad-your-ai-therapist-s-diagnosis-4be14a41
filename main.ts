@@ -17,8 +17,11 @@ function validate(line: string): void {
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("line must be a single line");
   }
+  if (line.includes("\t")) {
+    throw new Error("line must not contain a tab character");
+  }
   for (const ch of line) {
-    if (ch.codePointAt(0)! < 0x20 && ch !== "\t") {
+    if (ch.codePointAt(0)! < 0x20) {
       throw new Error("line contains a control character");
     }
   }
@@ -40,5 +43,10 @@ writeFileSync(OUT, LINE, "utf8");
 const back = readFileSync(OUT, "utf8");
 if (back !== LINE) {
   throw new Error("verification failed: /output/entry.txt differs from the line");
+}
+// The file's byte length must equal the line's UTF-8 byte length.
+const backBytes = readFileSync(OUT);
+if (backBytes.length !== new TextEncoder().encode(LINE).length) {
+  throw new Error("verification failed: /output/entry.txt byte length differs from the line");
 }
 console.log(`Wrote ${LINE.length} characters to ${OUT}`);
